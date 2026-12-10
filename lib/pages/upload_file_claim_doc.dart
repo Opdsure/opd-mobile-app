@@ -209,6 +209,16 @@ class _UploadFileClaimDocState extends State<UploadFileClaimDoc> {
     }
   }
 
+  static const int _maxFileBytes = 10 * 1024 * 1024; // 10 MB per file
+
+  bool _isWithinSizeLimit(File file) {
+    if (file.lengthSync() > _maxFileBytes) {
+      CommonMethods.showToast('File size must be 10 MB or less');
+      return false;
+    }
+    return true;
+  }
+
   Future<void> _pickAndUpload(_DocUploadItem item) async {
     AppBottomSheet(
       height: 200,
@@ -226,6 +236,7 @@ class _UploadFileClaimDocState extends State<UploadFileClaimDoc> {
               );
               if (result != null) {
                 File file = File(result.files.single.path!);
+                if (!_isWithinSizeLimit(file)) return;
                 item.addFile(file);
                 _uploadFile(item, result);
               }
@@ -242,6 +253,7 @@ class _UploadFileClaimDocState extends State<UploadFileClaimDoc> {
                 FilePickerResult pf =
                     CommonMethods.xFileToFilePickerResult(pickedFile);
                 File file = File(pickedFile.path);
+                if (!_isWithinSizeLimit(file)) return;
                 item.addFile(file);
                 _uploadFile(item, pf);
               }

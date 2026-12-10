@@ -238,7 +238,7 @@ class _PlanUsagePageState extends State<PlanUsagePage> {
                           .copyWith(color: AppDesign.primary),
                     ),
                     Text(
-                      'of \u20B9${wallet.grantedAmount.toStringAsFixed(2)} credited',
+                      'balance left in your wallet',
                       style: AppDesign.caption
                           .copyWith(color: AppDesign.textTertiary),
                     ),
@@ -249,7 +249,7 @@ class _PlanUsagePageState extends State<PlanUsagePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Utilised Amount',
+                    Text('Consumed',
                         style: AppDesign.caption
                             .copyWith(color: AppDesign.textSecondary)),
                     const SizedBox(height: 4),
@@ -259,7 +259,7 @@ class _PlanUsagePageState extends State<PlanUsagePage> {
                           AppDesign.headingSm.copyWith(color: AppDesign.error),
                     ),
                     Text(
-                      '${wallet.utilisedPercentage.toStringAsFixed(2)}% of total',
+                      'paid out from the wallet',
                       style: AppDesign.caption
                           .copyWith(color: AppDesign.textTertiary),
                     ),
@@ -550,7 +550,7 @@ class _PlanUsagePageState extends State<PlanUsagePage> {
                 children: [
                   Text('Overall Balance Summary',
                       style: AppDesign.titleMd.copyWith(color: Colors.white)),
-                  Text('Total policy limit across all categories',
+                  Text('All categories share one wallet',
                       style: AppDesign.caption.copyWith(color: Colors.white70)),
                 ],
               ),
