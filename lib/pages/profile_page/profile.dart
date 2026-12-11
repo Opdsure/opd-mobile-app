@@ -7,6 +7,7 @@ import 'package:opdsure/custom_ui/app_key_value.dart';
 import 'package:opdsure/custom_ui/app_shimmer.dart';
 import 'package:opdsure/pages/profile_page/profile_page.dart';
 import 'package:opdsure/utils/common_methods.dart';
+import 'package:opdsure/widget/opd_widget.dart';
 import '../checkout/checkout_controller.dart';
 
 class Profile extends StatelessWidget {

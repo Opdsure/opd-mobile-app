@@ -387,13 +387,19 @@ class _FileClaimPageState extends State<FileClaimPage> {
 
   _getInitState() async {
     final opd = OpdSure.of(context);
-    final profile = await opd.client.getProfile();
-    records = await opd.client.getPlanById(
-        planId: profile.data!.plan!.id!,
-        memberShipId: profile.data!.plan!.membershipId!);
-    // Load reference data once (not on every rebuild).
+    // Load reference data first and independently of the profile/plan calls.
+    // Previously these started only after getProfile()/getPlanById() finished,
+    // so if either failed or stalled the dropdowns stayed on "Loading...".
     _loadApprovedHospitals();
     _loadSpecializations();
+    try {
+      final profile = await opd.client.getProfile();
+      records = await opd.client.getPlanById(
+          planId: profile.data!.plan!.id!,
+          memberShipId: profile.data!.plan!.membershipId!);
+    } catch (e, s) {
+      debugPrint('[FILE CLAIM] profile/plan load failed: $e\n$s');
+    }
   }
 
   Future<void> _loadApprovedHospitals() async {
@@ -408,7 +414,8 @@ class _FileClaimPageState extends State<FileClaimPage> {
           _hospitalsLoading = false;
         });
       }
-    } catch (_) {
+    } catch (e, s) {
+      debugPrint('[FILE CLAIM] hospitals load failed: $e\n$s');
       if (mounted) setState(() => _hospitalsLoading = false);
     }
   }
@@ -424,7 +431,8 @@ class _FileClaimPageState extends State<FileClaimPage> {
           _specializationsLoading = false;
         });
       }
-    } catch (_) {
+    } catch (e, s) {
+      debugPrint('[FILE CLAIM] specializations load failed: $e\n$s');
       if (mounted) setState(() => _specializationsLoading = false);
     }
   }
