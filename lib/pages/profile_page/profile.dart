@@ -115,10 +115,21 @@ class Profile extends StatelessWidget {
               _buildActionTile(
                 icon: Icons.verified_outlined,
                 title: 'Subscribed Plan',
-                onTap: () {
-                  // Open the same plans page as the "View Plans" flow.
-                  context.push('/home/view_plans',
-                      extra: PaymentType.planRenew);
+                onTap: () async {
+                  // The plan-usage API serves both retail and corporate
+                  // subscribers; no plan means show the explore page.
+                  final client = OpdSure.of(context).client;
+                  final router = GoRouter.of(context);
+                  try {
+                    final usage = await client.getPlanUsage();
+                    if (usage.data?.hasPlan == true) {
+                      router.push('/home/plan-usage');
+                    } else {
+                      router.push('/home/plan-benefits');
+                    }
+                  } catch (_) {
+                    CommonMethods.showToast('Unable to load plan details');
+                  }
                 },
               ),
               _buildActionTile(
