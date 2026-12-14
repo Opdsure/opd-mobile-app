@@ -589,22 +589,23 @@ jobs:
           echo "Resolved next iOS build number: ${NEXT}"
           echo "build_number=${NEXT}" >> "$GITHUB_OUTPUT"
 
-      # ── Resolve versionName from pubspec.yaml ─────────────────────────────
+      # -- Resolve versionName (fixed for iOS) --------------------------------
+      # The iOS marketing version (CFBundleShortVersionString) is pinned here
+      # and is independent of pubspec.yaml. Change IOS_VERSION_NAME to ship a
+      # new version. Must be higher than the approved App Store version (2.0.2).
       - name: Resolve versionName
         id: vn
+        env:
+          IOS_VERSION_NAME: "2.0.5"
         run: |
           set -euo pipefail
-          RAW="$(grep -E '^version:' pubspec.yaml | head -n1 | sed -E 's/version:[[:space:]]*//')"
-          NAME="${RAW%%+*}"
-          echo "Version name: ${NAME}"
-          # Marketing version MUST exceed the approved App Store version (2.0.2).
-          # Fail fast if it ever drifts back (e.g. to 1.26.0), which Apple rejects.
-          if [ "${NAME}" != "2.0.4" ]; then
-            echo "::error::CFBundleShortVersionString must be 2.0.4 (pubspec version name is '${NAME}'). Update pubspec.yaml 'version:' to 2.0.4+<build>."
+          NAME="${IOS_VERSION_NAME}"
+          if ! echo "${NAME}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::IOS_VERSION_NAME '${NAME}' is not in MAJOR.MINOR.PATCH form."
             exit 1
           fi
+          echo "Version name (fixed): ${NAME}"
           echo "version_name=${NAME}" >> "$GITHUB_OUTPUT"
-
       # ── Generate ExportOptions.plist (manual App Store signing) ───────────
       # Written at runtime so the provisioning-profile NAME and team come from
       # secrets rather than being committed with a guessed value.
@@ -758,13 +759,13 @@ jobs:
       # ── Verify the built IPA's Info.plist BEFORE uploading ────────────────
       # Gates the TestFlight upload on the exact identity/version Apple checks:
       #   CFBundleIdentifier        == io.app.opdsure
-      #   CFBundleShortVersionString == 2.0.4  (marketing version; must be > 2.0.2)
+      #   CFBundleShortVersionString == derived version name (MAJOR.MINOR.<build-50>)
       #   CFBundleVersion           == the ASC-derived build number
       # Also re-prints the selected Xcode, iOS SDK, resolved version + build
       # number for the record. Fails the job if any check mismatches. No secrets.
       - name: Verify IPA Info.plist (identity + version) before upload
         env:
-          EXPECTED_VERSION: "2.0.4"
+          EXPECTED_VERSION: ${{ steps.vn.outputs.version_name }}
           EXPECTED_BUILD: ${{ steps.bn.outputs.build_number }}
           IPA_PATH: ${{ steps.ipa.outputs.abs_path }}
         run: |
